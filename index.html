@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:layoutsVersion='3' b:version='2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gdata/blogger' xmlns:data='http://www.google.com/2005/gdata/data' xmlns:expr='http://www.google.com/2005/gdata/expr'>
+
+<head>
+    <meta content='width=device-width, initial-scale=1, maximum-scale=1' name='viewport'/>
+    <meta charset="UTF-8" />
+    <title>野花花 | Huahua - Screenwriter</title>
+    
+    <!-- 1. 加载 Tailwind CSS (设计核心) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. 加载字体 (Noto Serif TC 用于展现文学气质) -->
+    <link href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&amp;family=Inter:wght@300;400;600&amp;display=swap' rel='stylesheet' type='text/css'/>
+    
+    <!-- 3. CSS 样式区域 -->
+    <b:skin>
+        <![CDATA[
+        /* 基础设置：深色模式，艺术品味风格 */
+        body {
+            font-family: 'Noto Serif TC', 'Inter', serif;
+            background-color: #121212;
+            color: #E0E0E0;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden; /* 防止水平滚动条 */
+        }
+        
+        /* 颜色变量 */
+        :root {
+            --bg-card: #1E1E1E;
+            --accent: #BB86FC; /* 你的标志性紫色/文学气质色 */
+        }
+
+        .header-bg { background-color: rgba(30, 30, 30, 0.95); backdrop-filter: blur(10px); }
+        .card-bg { background-color: var(--bg-card); }
+        .accent-text { color: var(--accent); }
+        
+        /* 页面切换动画 */
+        .page-section {
+            display: none; /* 默认隐藏所有页面 */
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        .page-section.active-section {
+            display: block; /* 激活时显示 */
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 按钮动效 */
+        .btn-hover { transition: all 0.3s ease; }
+        .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(187, 134, 252, 0.3); }
+
+        /* 头像光晕 - 要求：展示一个我自己的头像照片 */
+        .avatar-glow {
+            box-shadow: 0 0 25px rgba(187, 134, 252, 0.2);
+            transition: transform 0.5s ease;
+        }
+        .avatar-glow:hover { transform: scale(1.03); }
+        
+        /* 导航链接样式 */
+        .nav-item { position: relative; }
+        .nav-item::after {
+            content: ''; position: absolute; width: 0; height: 1px; bottom: -4px; left: 0;
+            background-color: var(--accent); transition: width 0.3s;
+        }
+        .nav-item:hover::after, .nav-item.active::after { width: 100%; }
+        .nav-item.active { color: var(--accent); }
+
+        /* 文章排版 - 提升阅读体验 */
+        .article-content p { margin-bottom: 1.5rem; line-height: 1.8; color: #D1D5DB; }
+        .article-content strong { color: white; font-weight: 700; }
+        .article-content blockquote { 
+            border-left: 3px solid var(--accent); 
+            padding-left: 1.5rem; 
+            margin: 2rem 0;
+            color: #9CA3AF; 
+            font-style: italic; 
+        }
+        ]]>
+    </b:skin>
+
+    <!-- 4. 关键逻辑：判断是首页还是文章详情页 -->
+    <b:if cond='!data:view.isHomepage'>
+        <style>
+            #spa-main-container { display: none !important; }
+            #blogger-post-container { display: block !important; }
+        </style>
+    <b:else/>
+        <style>
+            #spa-main-container { display: block !important; }
+            #blogger-post-container { display: none !important; }
+        </style>
+    </b:if>
+</head>
+
+<body>
+
+    <!-- ===================== 导航栏 ===================== -->
+    <header class="header-bg shadow-lg sticky top-0 z-50 border-b border-white/5">
+        <nav class="max-w-7xl mx-auto px-6 sm:px-8 py-5 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="/" class="text-2xl font-bold accent-text tracking-widest hover:opacity-80 transition cursor-pointer font-serif">
+                野花花
+            </a>
+            
+            <!-- 桌面端菜单 -->
+            <div class="space-x-10 text-sm font-light uppercase hidden sm:flex tracking-wider">
+                <a href="javascript:void(0)" onclick="switchPage('about')" id="nav-about" class="nav-item hover:text-purple-300 transition duration-300 text-gray-300 cursor-pointer">關於我</a>
+                <a href="javascript:void(0)" onclick="switchPage('philosophy')" id="nav-philosophy" class="nav-item hover:text-purple-300 transition duration-300 text-gray-300 cursor-pointer">創作觀</a>
+                <a href="javascript:void(0)" onclick="switchPage('works')" id="nav-works" class="nav-item hover:text-purple-300 transition duration-300 text-gray-300 cursor-pointer">作品與隨筆</a>
+                <a href="javascript:void(0)" onclick="switchPage('blog')" id="nav-blog" class="nav-item hover:text-purple-300 transition duration-300 text-gray-300 cursor-pointer">博客文章</a>
+                <!-- 联系我链接不变 -->
+                <a href="#contact-footer" class="nav-item hover:text-purple-300 transition duration-300 text-gray-300 cursor-pointer">聯繫我</a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="mobile-menu-btn" class="sm:hidden p-2 text-gray-300" onclick="toggleMobileMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        
+        <!-- 移动端菜单面板 -->
+        <div id="mobile-menu" class="hidden bg-[#1E1E1E] border-b border-white/10 sm:hidden absolute w-full z-50">
+            <div class="px-6 pt-4 pb-8 space-y-4 text-center">
+                <!-- 移动端使用带 # 的链接，点击后触发 switchPage -->
+                <a href="/#about" class="block py-2 text-gray-300 hover:text-purple-400" onclick="toggleMobileMenu()">關於我</a>
+                <a href="/#philosophy" class="block py-2 text-gray-300 hover:text-purple-400" onclick="toggleMobileMenu()">創作觀</a>
+                <a href="/#works" class="block py-2 text-gray-300 hover:text-purple-400" onclick="toggleMobileMenu()">作品與隨筆</a>
+                <a href="/#blog" class="block py-2 text-gray-300 hover:text-purple-400" onclick="toggleMobileMenu()">博客文章</a>
+                <a href="#contact-footer" class="block py-2 text-gray-300 hover:text-purple-400" onclick="toggleMobileMenu()">聯繫我</a>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- ===================== 容器 A：个人主页内容 (SPA) ===================== -->
+    <main id="spa-main-container" class="min-h-screen relative">
+
+        <!-- 1. 首页 (HOME) -->
+        <section id="page-home" class="page-section active-section">
+            <div class="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
+                <!-- 背景图：选用一张有质感的深色纹理或城市夜景 -->
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&amp;w=2070&amp;auto=format&amp;fit=crop')] bg-cover bg-center opacity-10"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-[#121212]/80 via-[#121212]/95 to-[#121212]"></div>
+                
+                <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+                    
+                    <!-- 头像区域 (已替换为您提供的链接) -->
+                    <div class="mb-10">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhwWLogmZnVux0I-JnxaxEgz8SJhIX4O5gMsHEEnwUMZsgKuqfXMEDJ9Aw3YqAqtt76Pe52xe9FT9ZBW40bXjD0d_oPyfVDL1vba-QuVdD98kmJWqpkvQbVYfe0lIMer3a5Yqz1CRPcvq_xIistWpgUw_BorjX12e8i6AQ_MGaIp18IEe8cOLvhhd79-vMe/s640/toux6.jpg" 
+                             class="w-40 h-40 rounded-full mx-auto border-4 border-purple-500/30 object-cover avatar-glow" 
+                             alt="野花花" />
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight font-serif">
+                        Huahua | 野花花
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-400 font-light mb-12 leading-relaxed max-w-2xl mx-auto">
+                        寫了多年才明白：<br/>
+                        創作需要的不是素材，是<span class="text-purple-400 font-normal border-b border-purple-500/50 pb-1">生命經驗</span>。
+                    </p>
+                    
+                    <div class="flex flex-col md:flex-row justify-center gap-6">
+                        <button onclick="switchPage('about')" class="btn-hover px-10 py-4 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium tracking-wider text-sm">
+                            閱讀我的故事
+                        </button>
+                        <button onclick="switchPage('works')" class="btn-hover px-10 py-4 border border-white/20 hover:bg-white/5 text-gray-300 hover:text-white rounded-full font-medium tracking-wider text-sm transition">
+                            查看作品集
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 关于我 (ABOUT) - 来源于你的《创作心得》 -->
+        <section id="page-about" class="page-section">
+            <div class="max-w-4xl mx-auto py-24 px-6">
+                <h2 class="text-4xl font-bold text-white mb-16 text-center font-serif border-b border-white/10 pb-6">關於我</h2>
+                
+                <div class="flex flex-col md:flex-row gap-16 items-start">
+                    <div class="w-full article-content">
+                        <h3 class="!mt-0 text-2xl text-white mb-6">離開中國三年，我才看清我要寫什麼</h3>
+                        <p>
+                            剛來美國的第一年，我以為只要做足功課，就能寫任何故事。我曾試圖模仿《La La Land》，寫一個發生在巴黎小酒館的故事。為了讓它「真實」，我研究了法國文化，甚至去巴黎待了一週。
+                        </p>
+                        <p>
+                            場景還原了，菜單是真實的，但我寫不出那個角色的靈魂。我寫不出她在深夜獨自回家時想起故鄉的瞬間，寫不出她說法語時腦子裡閃過的母語。
+                            <strong class="text-purple-400">因為那不是我活過的。</strong>
+                        </p>
+                        
+                        <div class="my-10 pl-6 border-l-4 border-purple-500">
+                            <p class="text-xl text-white italic font-serif">
+                                「素材能給你『正確』，但給不了你『真實』。」
+                            </p>
+                        </div>
+
+                        <h3 class="text-2xl text-white mb-6">紐約的除夕夜</h3>
+                        <p>
+                            直到去年冬天，我在紐約過年。外面飄著雪，我一個人在公寓煮泡麵。想起以前寫過的一場戲,
+除夕——父母在爭吵要不要離婚，但在爭吵的間隙，父親還是很自然地夾了一塊魚給母親。
+                        </p>
+                        <p>
+                            我的美國製片人問我：「都要離婚了，他們為什麼還要一起吃飯？」<br/>
+                            我說：「因為這是除夕夜啊。」
+                        </p>
+                        <p>
+                            那一刻我明白了。這種翻譯不出來的「中國人的過日子」，這種不合邏輯的羈絆，才是刻進我骨血裡的中國故事。離開中國三年，我才真正看清了我要寫什麼。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 创作观 (PHILOSOPHY) - 来源于《短剧火了》与《个人IP》 -->
+        <section id="page-philosophy" class="page-section">
+            <div class="max-w-5xl mx-auto py-24 px-6">
+                <h2 class="text-4xl font-bold text-white mb-16 text-center font-serif border-b border-white/10 pb-6">創作觀點</h2>
+                
+                <div class="grid md:grid-cols-2 gap-10">
+                    <!-- 观点 1：短剧与长剧 -->
+                    <div class="card-bg p-10 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all duration-500 group">
+                        <div class="text-purple-500 text-4xl mb-6 opacity-80">01.</div>
+                        <h3 class="text-2xl font-bold text-white mb-4 group-hover:text-purple-400 transition-colors font-serif">短劇是多巴胺，長劇是內啡肽</h3>
+                        <p class="text-gray-400 leading-relaxed mb-6 text-sm">
+                            短劇是「注意力經濟」下的必然產物，它砍掉了鋪墊，直接給予爽點。它是零食，填補了我們的碎片时间。
+                        </p>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            但我們永遠需要長劇。如果說短劇是<strong>多巴胺</strong>（即時快樂），那優質的長篇敘事就是<strong>內啡肽</strong>（持久回甘）。我們需要一個可以「住」進去的世界，需要像文學一樣能安慰生命的治癒。
+                        </p>
+                    </div>
+
+                    <!-- 观点 2：活人感与表达欲 -->
+                    <div class="card-bg p-10 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all duration-500 group">
+                        <div class="text-purple-500 text-4xl mb-6 opacity-80">02.</div>
+                        <h3 class="text-2xl font-bold text-white mb-4 group-hover:text-purple-400 transition-colors font-serif">活人感就是表達欲</h3>
+                        <p class="text-gray-400 leading-relaxed mb-6 text-sm">
+                            在這個教導我們要「悶聲發大財」的時代，我們習慣了控制表達欲，少發朋友圈，做一個情緒穩定的成年人。
+                        </p>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            但作為創作者，如果真這麼做了，遲早會泯然眾人。活人感，不就是蓬勃的表達欲嗎？即使這顆心高敏又脆弱，但也正因如此，它才能反饋來源源不斷的故事。請務必保護好這份「少年的心氣」。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mt-16 text-center">
+                    <p class="text-lg text-gray-500 font-serif italic">「即使在注意力稀缺的時代，人們對『好故事』的渴望，是永恆的。」</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 作品与随笔 (WORKS) - 包含小说和剧本随笔 -->
+        <section id="page-works" class="page-section">
+            <div class="max-w-6xl mx-auto py-24 px-6">
+                <h2 class="text-4xl font-bold text-white mb-16 text-center font-serif border-b border-white/10 pb-6">作品與隨筆</h2>
+                
+                <div class="space-y-16">
+                    
+                    <!-- 作品 1：小说 《闖蕩吧！少女》 -->
+                    <div class="card-bg rounded-2xl overflow-hidden flex flex-col md:flex-row border border-white/5 hover:border-purple-500/20 transition-all duration-500 shadow-2xl">
+                        <div class="md:w-2/5 min-h-[300px] relative bg-gray-800 overflow-hidden group">
+                            <div class="absolute inset-0 bg-purple-900/20 group-hover:bg-purple-900/0 transition-all duration-500"></div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                                <span class="text-4xl font-serif text-white mb-2">闖蕩吧！<br/>少女</span>
+                                <span class="text-xs text-gray-400 tracking-[0.2em] uppercase mt-4">Run! Girl</span>
+                            </div>
+                        </div>
+                        <div class="p-10 md:w-3/5 flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-xs font-bold uppercase tracking-widest text-purple-400 border border-purple-500/30 px-3 py-1 rounded-full">小說</span>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white mb-4 font-serif">《闖蕩吧！少女》</h3>
+                            <p class="text-gray-400 leading-relaxed mb-8 text-sm">
+                                「原來長大，不是離開童年，而是學會在現實裡保留一個能讓你微笑的地方。」<br/><br/>
+                                這是一個關於馬場、夏天與少年心事的故事。男主江堯第一次出現在馬場，陽光在他肩膀上跳躍。獻給所有曾經不敢長大的小孩。
+                            </p>
+                            <div class="flex gap-6 items-center">
+                                <span class="text-gray-500 text-xs uppercase tracking-widest">番茄小說連載中 (或替换为你自己的链接)</span>
+                                <div class="h-px bg-gray-700 flex-grow"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 作品 2：剧本 《不合逻辑的除夕夜》 -->
+                    <div class="card-bg rounded-2xl overflow-hidden flex flex-col md:flex-row-reverse border border-white/5 hover:border-purple-500/20 transition-all duration-500 shadow-2xl">
+                        <div class="md:w-2/5 min-h-[300px] relative bg-gray-800 overflow-hidden">
+                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                                <span class="text-4xl font-serif text-white mb-2">不合邏輯的<br/>除夕夜</span>
+                                <span class="text-xs text-gray-400 tracking-[0.2em] uppercase mt-4">Script Concept</span>
+                            </div>
+                        </div>
+                        <div class="p-10 md:w-3/5 flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-xs font-bold uppercase tracking-widest text-purple-400 border border-purple-500/30 px-3 py-1 rounded-full">劇本</span>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white mb-4 font-serif">《不合邏輯的除夕夜》</h3>
+                            <p class="text-gray-400 leading-relaxed mb-8 text-sm">
+                                那個連美國製片人都看不懂的場景：除夕夜，父母正在激烈爭吵離婚，但父親依然很自然地給母親夾了一塊魚。<br/><br/>
+                                製片人問：「為什麼？」<br/>
+                                我說：「因為這是除夕夜，這就是中國式的感情。」這種吵著架也要夾菜的羈絆，才是我們獨有的故事張力。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 影像记录 (空缺) -->
+                    <div class="text-center py-10 bg-[#1e1e1e] rounded-xl border border-dashed border-gray-700/50">
+                        <p class="text-gray-500 font-serif italic">
+                            「影像記錄」版块内容留空，待未来有合适的视频作品或灵感再补充。
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 博客文章 (BLOG) - 自动抓取版 -->
+        <section id="page-blog" class="page-section">
+            <div class="max-w-4xl mx-auto py-24 px-6">
+                <h2 class="text-4xl font-bold text-white mb-16 text-center font-serif border-b border-white/10 pb-6">最新博客文章</h2>
+                
+                <!-- 自动填充容器 -->
+                <div id="blog-posts-container" class="grid gap-8">
+                    <!-- 预览时显示此占位符，上传到 Blogger 后会被真实文章覆盖 -->
+                    <div id="preview-placeholder" class="text-center text-gray-500 py-12">
+                        （预览模式：请将代码上传至 Blogger 后台才能加载文章列表。）
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- ===================== 容器 B：Blogger 文章详情页 (仅在点击文章时显示) ===================== -->
+    <div id="blogger-post-container" class="min-h-screen" style="display:none;">
+        <b:section id='main'>
+            <b:widget id='Blog1' type='Blog' locked='true' title='Blog Posts'>
+                <b:includable id='main' var='top'>
+                    <div class="max-w-3xl mx-auto py-24 px-6">
+                        <!-- Blogger 循环输出文章 -->
+                        <b:loop values='data:posts' var='post'>
+                            <article class="card-bg p-8 md:p-12 rounded-2xl border border-white/10 shadow-2xl">
+                                <div class="mb-8 border-b border-white/10 pb-8">
+                                    <span class="text-purple-400 text-xs tracking-widest uppercase font-bold"><data:post.dateHeader/></span>
+                                    <h1 class="text-3xl md:text-4xl font-bold text-white mt-4 mb-2 leading-tight font-serif">
+                                        <a expr:href='data:post.url' class="hover:text-purple-300 transition"><data:post.title/></a>
+                                    </h1>
+                                </div>
+                                
+                                <div class="post-body text-lg text-gray-300 leading-loose article-content">
+                                    <!-- 文章内容主体 -->
+                                    <data:post.body/>
+                                </div>
+                                
+                                <div class="mt-12 pt-8 border-t border-white/10 flex justify-between items-center">
+                                    <a href="/" class="text-gray-400 hover:text-white transition flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+                                        <span>←</span> 返回首頁
+                                    </a>
+                                    <!-- 留言评论 - 确保 Blogger 评论区可用 -->
+                                    <a expr:href='data:post.addCommentUrl' class="text-purple-400 hover:text-white transition text-sm font-bold uppercase tracking-wider">
+                                        寫評論 / 留言
+                                    </a>
+                                </div>
+                            </article>
+                        </b:loop>
+                        <!-- Blogger 默认的文章导航（下一篇/上一篇） -->
+                        <div class="mt-12">
+                            <data:widgets.Blog.all.postpage.nextprev/>
+                        </div>
+                    </div>
+                </b:includable>
+            </b:widget>
+        </b:section>
+    </div>
+
+
+    <!-- Footer (通用) - 包含留言功能和联系方式 -->
+    <footer id="contact-footer" class="py-20 border-t border-white/10 bg-[#0f0f0f] text-center mt-auto relative z-10">
+        <div class="max-w-4xl mx-auto px-6">
+            <p class="text-3xl font-serif text-white mb-6 tracking-widest">野花花</p>
+            <p class="text-gray-500 mb-10 max-w-lg mx-auto text-sm">
+                如果你也喜歡這些故事，或者想和我聊聊。
+            </p>
+            
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-16">
+                <!-- 邮箱展示 (要求：邮箱：qunxingmu@gmail.com) -->
+                <div class="flex items-center gap-3 text-gray-300 bg-[#1E1E1E] px-8 py-4 rounded-full border border-white/5 hover:border-purple-500/30 transition duration-300">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <span class="tracking-wide text-sm">qunxingmu@gmail.com</span>
+                </div>
+                
+                <!-- 留言按钮 (要求：别人可以给我留言的功能) -->
+                <a href="mailto:qunxingmu@gmail.com?subject=來自博客的留言" class="btn-hover bg-purple-600 hover:bg-purple-700 text-white px-10 py-4 rounded-full font-bold text-sm tracking-widest transition-all shadow-lg shadow-purple-900/20">
+                    給 我 留 言
+                </a>
+            </div>
+            
+            <div class="flex justify-center gap-8 mb-8 text-gray-600 text-xs uppercase tracking-widest">
+                <!-- 社交媒体占位 -->
+                <a href="#" class="hover:text-white transition-colors">Little Red Book</a>
+                <a href="#" class="hover:text-white transition-colors">Instagram</a>
+            </div>
+            
+            <p class="text-gray-800 text-xs">
+                © 2025 Huahua. All Rights Reserved.<br/>
+                <span class="opacity-50">Design inspired by New York lights and Taipei mist.</span>
+            </p>
+        </div>
+    </footer>
+
+
+    <!-- ===================== 脚本区域 (使用 CDATA 块解决 XML 解析问题) ===================== -->
+    <script>
+    <![CDATA[
+        // 1. 自动抓取 Blogger 文章 (核心功能)
+        async function fetchBlogPosts() {
+            const container = document.getElementById('blog-posts-container');
+            const placeholder = document.getElementById('preview-placeholder');
+            
+            if (!container) return;
+            
+            // 核心功能：使用字面量 & 符号，完全绕过 XML 解析器的转义问题
+            const feedUrl = '/feeds/posts/default?alt=json&max-results=6';
+
+            // 预览时显示此占位符，上传到 Blogger 后会被真实文章覆盖
+            if (placeholder) {
+                // 如果是预览模式，直接显示占位符并退出
+                if (window.location.protocol === 'file:' || window.location.hostname === '') {
+                    placeholder.style.display = 'block';
+                    return;
+                }
+                placeholder.style.display = 'none';
+            }
+
+            try {
+                // 尝试连接 Blogger API
+                const response = await fetch(feedUrl);
+                
+                // 检查是否在 Blogger 环境下成功获取数据
+                if (!response.ok) {
+                    throw new Error('Failed to fetch Blogger feed, status: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (data.feed && data.feed.entry && data.feed.entry.length > 0) {
+                    container.innerHTML = ''; // 清空加载提示/占位符
+                    
+                    data.feed.entry.forEach(entry => {
+                        const title = entry.title.$t;
+                        const link = entry.link.find(l => l.rel === 'alternate').href;
+                        const date = new Date(entry.published.$t).toLocaleDateString('zh-TW');
+                        
+                        let snippet = '';
+                        // 尝试从 summary 或 content 获取摘要
+                        if (entry.summary) {
+                            snippet = entry.summary.$t;
+                        } else if (entry.content) {
+                            snippet = entry.content.$t;
+                        }
+                        
+                        // 简单的去除 HTML 标签并截取
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = snippet;
+                        snippet = tempDiv.textContent.substring(0, 100) + '...';
+
+
+                        // 生成卡片 HTML
+                        const articleHTML = `
+                            <article class="card-bg p-8 rounded-xl border border-white/5 hover:border-white/20 transition cursor-pointer group" onclick="window.location.href='${link}'">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="text-xs text-purple-400 font-bold uppercase tracking-widest bg-purple-900/20 px-2 py-1 rounded">${date}</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-3 group-hover:text-purple-300 transition font-serif">${title}</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                    ${snippet}
+                                </p>
+                                <span class="text-xs font-bold text-white border-b border-purple-500 pb-1 group-hover:text-purple-400 transition inline-block">閱讀全文 →</span>
+                            </article>
+                        `;
+                        container.insertAdjacentHTML('beforeend', articleHTML);
+                    });
+                } else {
+                    // 没有文章时显示
+                    container.innerHTML = '<div class="text-center text-gray-500 py-10">博客暫時没有文章。</div>';
+                }
+            } catch (error) {
+                // 在 API 失败时，恢复占位符或显示友好提示
+                // console.error('Error fetching posts:', error);
+                if (placeholder) {
+                    placeholder.style.display = 'block';
+                } else {
+                    container.innerHTML = '<div class="text-center text-gray-500 py-10">無法加載文章，請將代碼上傳至 Blogger 後台。</div>';
+                }
+            }
+        }
+
+        // 2. SPA 页面切换逻辑
+        function switchPage(pageId) {
+            const spaContainer = document.getElementById('spa-main-container');
+            
+            // 如果在文章详情页 (SPA 容器隐藏)，强制跳转回首页并带上 hash
+            if (!spaContainer || window.getComputedStyle(spaContainer).display === 'none') {
+                window.location.href = '/#' + pageId;
+                return;
+            }
+
+            // 隐藏所有板块
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(section => {
+                section.classList.remove('active-section');
+            });
+            
+            // 显示目标板块
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.add('active-section');
+                window.scrollTo(0, 0);
+                
+                // 如果切换到博客页，触发抓取
+                if (pageId === 'blog') {
+                    fetchBlogPosts();
+                }
+            }
+            
+            // 更新导航状态
+            const navLinks = document.querySelectorAll('.nav-item');
+            navLinks.forEach(link => link.classList.remove('active'));
+            const activeLink = document.getElementById('nav-' + pageId);
+            if (activeLink) activeLink.classList.add('active');
+            
+            // 更新 URL hash (不刷新页面)
+            history.pushState(null, null, '#' + pageId);
+        }
+        
+        // 3. 初始化逻辑 (FIXED: 确保在无效 Hash 时也能正确显示首页)
+        document.addEventListener('DOMContentLoaded', () => {
+            const spaContainer = document.getElementById('spa-main-container');
+            
+            // 只有当 SPA 容器可见时（即首页），才执行 SPA 逻辑
+            if (spaContainer && window.getComputedStyle(spaContainer).display !== 'none') {
+                const hash = window.location.hash.substring(1); // 获取 # 后的内容
+                let initialPage = 'home'; // 默认首页
+                
+                // 检查 hash 是否对应一个有效的页面板块
+                if (hash && document.getElementById('page-' + hash)) {
+                    initialPage = hash;
+                } 
+                
+                // 强制初始化页面状态，确保只有一个 active-section 被显示
+                switchPage(initialPage);
+            }
+        });
+
+        // 4. 移动端菜单
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    ]]>
+    </script>
+
+    <!-- Blogger 保存修复空壳 (必须保留) -->
+    <b:section id='fix_save_error' class='hidden' showaddelement='no'></b:section>
+
+</body>
+</html>
